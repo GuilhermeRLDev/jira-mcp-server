@@ -1,0 +1,41 @@
+{
+  "name": "jira-mcp-server",
+  "version": "1.0.0",
+  "description": "Open-source MCP server for Jira Cloud REST v3 — create issues, manage status, comments, sprints and more",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "jira-mcp-server": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.2",
+    "axios": "^1.7.9",
+    "express": "^4.21.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "jira",
+    "model-context-protocol",
+    "atlassian",
+    "openshift"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,30 @@
+Jira MCP Server has been deployed!
+
+Get the server URL:
+{{- if .Values.route.enabled }}
+{{- if .Values.route.host }}
+  https://{{ .Values.route.host }}/sse
+{{- else }}
+  Run the following to get the auto-assigned Route hostname:
+  oc get route {{ include "jira-mcp-server.fullname" . }} -n {{ .Release.Namespace }} -o jsonpath='{.spec.host}'
+
+  Then connect via:
+  https://<ROUTE_HOST>/sse
+{{- end }}
+{{- else }}
+  The Route is disabled. Port-forward to test locally:
+  kubectl port-forward svc/{{ include "jira-mcp-server.fullname" . }} 8080:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+  http://localhost:8080/sse
+{{- end }}
+
+Health check:
+  curl https://<ROUTE_HOST>/health
+
+Verify the pod is running:
+  oc get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+View logs:
+  oc logs -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} -f
+
+MCP Inspector (for local development):
+  npx @modelcontextprotocol/inspector --url http://localhost:8080/sse

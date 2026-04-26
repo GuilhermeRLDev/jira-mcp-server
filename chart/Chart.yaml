@@ -1,0 +1,17 @@
+apiVersion: v2
+name: jira-mcp-server
+description: MCP server for Jira Cloud REST v3 — create issues, manage status, comments, sprints and more
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - mcp
+  - jira
+  - atlassian
+  - openshift
+home: https://github.com/your-org/jira-mcp-server
+sources:
+  - https://github.com/your-org/jira-mcp-server
+maintainers:
+  - name: your-name
+    email: your@email.com

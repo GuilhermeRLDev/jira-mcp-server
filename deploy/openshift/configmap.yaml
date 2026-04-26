@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jira-mcp-server-config
+  namespace: your-namespace
+  labels:
+    app: jira-mcp-server
+data:
+  JIRA_BASE_URL: "https://yourorg.atlassian.net"
+  JIRA_EMAIL: "your-service-account@yourorg.com"
+  PORT: "8080"
+  LOG_LEVEL: "info"
+  # Optional: set a default project key for create_issue
+  JIRA_PROJECT_KEY: ""

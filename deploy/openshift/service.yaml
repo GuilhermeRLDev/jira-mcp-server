@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: jira-mcp-server
+  namespace: your-namespace
+  labels:
+    app: jira-mcp-server
+spec:
+  selector:
+    app: jira-mcp-server
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
