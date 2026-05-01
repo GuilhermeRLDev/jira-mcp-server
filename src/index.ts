@@ -7,21 +7,31 @@ import { logger } from './utils/logger.js';
 const app = express();
 app.use(express.json());
 
-const { server } = buildServer();
-
 const transports = new Map<string, SSEServerTransport>();
 
 app.get('/sse', async (_req, res) => {
+  const { server } = buildServer();
   const transport = new SSEServerTransport('/messages', res);
   transports.set(transport.sessionId, transport);
 
-  res.on('close', () => {
+  res.on('close', async () => {
     transports.delete(transport.sessionId);
+    try {
+      await server.close();
+    } catch (err) {
+      logger.debug('server.close failed', { err: String(err) });
+    }
     logger.debug('SSE session closed', { sessionId: transport.sessionId });
   });
 
   logger.info('SSE session opened', { sessionId: transport.sessionId });
-  await server.connect(transport);
+  try {
+    await server.connect(transport);
+  } catch (err) {
+    logger.error('SSE connect failed', { err: String(err), sessionId: transport.sessionId });
+    transports.delete(transport.sessionId);
+    if (!res.headersSent) res.status(500).end();
+  }
 });
 
 app.post('/messages', async (req, res) => {
@@ -37,11 +47,23 @@ app.post('/messages', async (req, res) => {
     return;
   }
 
-  await transport.handlePostMessage(req, res, req.body);
+  try {
+    await transport.handlePostMessage(req, res, req.body);
+  } catch (err) {
+    logger.error('handlePostMessage failed', { err: String(err), sessionId });
+    if (!res.headersSent) res.status(500).end();
+  }
 });
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', sessions: transports.size });
+});
+
+process.on('unhandledRejection', (err) => {
+  logger.error('unhandledRejection', { err: String(err) });
+});
+process.on('uncaughtException', (err) => {
+  logger.error('uncaughtException', { err: String(err) });
 });
 
 app.listen(config.port, () => {
